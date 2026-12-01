@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F4FF">
+<title>Laundit! — 기숙사 세탁 앱 데모</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--p:#6A3DF0;--p2:#8B66FF;--pd:#5428D8;--pl:#EEE8FF;--pll:#F7F4FF;--line:#ECE6FB;--t:#17142B;--s:#6E6888;--s2:#9C96B4;--g:#17A556;--gl:#E2F6E9;--o:#EE8410;--ol:#FFF1DF;--r:#EB3B3B;--rl:#FDE7E7}
+html,body{background:#ECE7FB;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--t);-webkit-font-smoothing:antialiased;letter-spacing:-.02em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit;letter-spacing:inherit}
+textarea{font:inherit;letter-spacing:inherit}
+svg{display:block;flex-shrink:0}
+#phone{max-width:440px;margin:0 auto;min-height:100dvh;background:linear-gradient(180deg,#F9F7FF 0%,#F3EFFF 100%);position:relative;padding-bottom:calc(100px + env(safe-area-inset-bottom));overflow-x:hidden}
+#phone.notab{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:480px){#phone{box-shadow:0 0 0 1px #E2DBF7,0 24px 70px rgba(80,50,180,.16)}}
+.pad{padding:0 18px}
+/* header */
+.hdr{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px 12px;background:rgba(249,247,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hdr .sp{flex:1}
+.ibtn{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;position:relative;color:var(--t)}
+.ibtn:active{background:var(--pl)}
+.dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#F0344A;border:1.5px solid #fff;top:8px;right:9px}
+.logo{display:inline-flex;flex-direction:column;align-items:flex-start;padding:2px 4px 0 6px}
+.logo b{font-size:27px;font-weight:900;font-style:italic;color:var(--p);letter-spacing:-.05em;line-height:1;transform:skewX(-6deg);background:linear-gradient(90deg,#5B2FE8,#8A5CFF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.logo svg{margin-top:-1px}
+.logo.sm b{font-size:22px}
+/* type */
+.h1{font-size:25px;font-weight:800;letter-spacing:-.04em;margin:6px 0 4px}
+.h2{font-size:18px;font-weight:800;letter-spacing:-.03em}
+.sub{color:var(--s);font-size:14.5px;line-height:1.5}
+.ctr{text-align:center}
+/* cards */
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 10px rgba(90,60,200,.05)}
+.soft{background:var(--pll);border:1px solid var(--line);border-radius:16px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}
+.row{display:flex;align-items:center}
+.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}
+.ib{width:44px;height:44px;border-radius:13px;background:var(--pl);display:grid;place-items:center;color:var(--p);flex-shrink:0}
+.chev{color:#8A84A3}
+/* home */
+.greet{font-size:25px;font-weight:800;letter-spacing:-.04em;margin-top:4px}
+.ptline{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:20px;font-weight:800;color:var(--p)}
+.pb{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#7A4DFF,#5A2EE6);color:#fff;font-size:12.5px;font-weight:800;display:inline-grid;place-items:center;font-style:normal;letter-spacing:0;flex-shrink:0}
+.pb.lg{width:30px;height:30px;font-size:16px}
+.roomsel{width:100%;display:flex;align-items:center;gap:10px;margin-top:14px;padding:13px 14px;border-radius:14px;background:#EFEAFF;font-weight:600;font-size:15px}
+.roomsel .rt2{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero{position:relative;margin-top:12px;border-radius:20px;padding:20px 18px 18px;background:linear-gradient(120deg,#EFE9FF 0%,#E6DCFF 60%,#DCCEFF 100%);overflow:hidden;border:1px solid #E2D8FF}
+.hero-t{font-size:20.5px;font-weight:800;letter-spacing:-.04em;position:relative;z-index:1}
+.hero-s{display:flex;align-items:center;gap:10px;margin-top:16px;position:relative;z-index:1;max-width:calc(100% - 56px)}
+.hs{display:flex;align-items:center;gap:9px}
+.hs .ib{width:40px;height:40px;background:#fff}
+.hs b{display:block;font-size:16px;font-weight:800;white-space:nowrap}
+.hs small{display:block;font-size:13px;color:var(--s);margin-top:1px;white-space:nowrap}
+.vl{width:1px;height:34px;background:#CFC3F5;margin:0 2px}
+.hero-illu{position:absolute;right:-26px;top:8px;width:124px;opacity:.97}
+.fast{display:flex;align-items:center;gap:12px;margin-top:10px;padding:14px 16px}
+.fast .lbl{font-size:13px;color:var(--s)}
+.fast .nm{font-size:17px;font-weight:800;margin-top:1px}
+.fast .rt{margin-left:auto;font-size:15px;font-weight:700;color:var(--p);white-space:nowrap}
+.fast .rt b{font-size:25px;font-weight:800;letter-spacing:-.03em}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.qb{background:#F1EDFF;border-radius:16px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--t);border:1px solid #E7E0FD}
+.qb:active,.press:active{transform:scale(.97)}
+.qb .qi{color:var(--p)}
+.myl{width:100%;display:flex;align-items:center;gap:12px;margin-top:10px;padding:14px 16px}
+.myl .tt{font-size:16.5px;font-weight:800}
+.myl .ds{font-size:13.5px;color:var(--s);margin-top:2px}
+.bar{height:6px;border-radius:9px;background:#ECE6FD;overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8B66FF,#6A3DF0);border-radius:9px}
+.act{margin-top:10px;padding:16px}
+.act .top{display:flex;justify-content:space-between;align-items:center}
+.act .top b{font-size:17px;font-weight:800}
+.act .top span{font-size:14px;color:var(--s)}
+.stat3{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:12px;background:var(--pll);border-radius:14px;padding:13px 6px}
+.st{display:flex;align-items:center;gap:8px;justify-content:center;position:relative}
+.st+.st:before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:#DED6F7}
+.st small{display:block;font-size:12.5px;color:var(--s)}
+.st b{display:block;font-size:18px;font-weight:800;margin-top:1px}
+.st .si{color:var(--p)}
+/* tabbar */
+#tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,440px);z-index:40;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+#tabbar.hide{display:none}
+.tb{display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;padding:7px;box-shadow:0 8px 30px rgba(80,50,180,.12)}
+.ti{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:17px;font-size:12px;font-weight:600;color:#4A4560;position:relative}
+.ti.on{background:#ECE5FF;color:var(--p)}
+.ti .dot{top:4px;right:calc(50% - 16px)}
+/* list */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sg{padding:11px 0;border-radius:14px;text-align:center;font-weight:700;font-size:15px;background:#ECE6FF;color:#3B3654}
+.sg.on{background:linear-gradient(135deg,#7B50FF,#5F31EC);color:#fff;box-shadow:0 6px 16px rgba(106,61,240,.28)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:#4A4560;font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.lgd{width:12px;height:12px;border-radius:50%;border:2.5px solid;display:inline-block;box-shadow:inset 0 0 0 2px #fff}
+.mlist{margin-top:10px;padding:4px 0}
+.mr{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;border-radius:16px;border:1.5px solid transparent}
+.mr+.mr{margin-top:2px}
+.mr.mine{border-color:#B9A2FF;background:#F7F4FF}
+.mr .ib{width:42px;height:42px}
+.mr .nm{font-size:17px;font-weight:800;display:flex;align-items:center;gap:6px}
+.mr .sp2{font-size:13px;color:var(--s);margin-top:2px}
+.mr .rr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}
+.mr .rs{font-size:13.5px;color:#3B3654;font-weight:600;white-space:nowrap}
+.mr .rs b{font-size:17px;font-weight:800}
+.tag{font-size:11px;font-weight:700;color:var(--p);background:var(--pl);border-radius:6px;padding:2px 6px}
+.bd{font-size:12.5px;font-weight:700;border-radius:20px;padding:3px 9px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.bd:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.bd.plain:before{display:none}
+.bd.g{color:var(--g);background:var(--gl)}.bd.p{color:var(--p);background:var(--pl)}.bd.o{color:var(--o);background:var(--ol)}.bd.r{color:var(--r);background:var(--rl)}
+.pill{font-size:12.5px;font-weight:700;color:var(--p);border:1.5px solid #9C80FF;border-radius:20px;padding:3px 12px;background:#fff}
+.cp{color:var(--p)}.co{color:var(--o)}.cr{color:var(--r)}.cg{color:var(--g)}
+.info{display:flex;gap:10px;padding:14px;margin-top:12px}
+.info b{font-size:15.5px;font-weight:800}
+.info p{font-size:13.5px;color:var(--s);line-height:1.55;margin-top:4px}
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.rb{border:1.5px solid #D9CCFF;border-radius:14px;padding:11px 8px;text-align:center;background:#fff}
+.rb .row{justify-content:center;gap:6px;font-weight:800;font-size:15px}
+.rb small{display:block;font-size:12px;color:var(--s);margin-top:2px}
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border-radius:16px;font-size:16.5px;font-weight:800}
+.btn.pr{background:linear-gradient(135deg,#7B50FF,#5F31EC);color:#fff;box-shadow:0 8px 20px rgba(106,61,240,.3)}
+.btn.ol{border:1.5px solid #9C80FF;color:var(--p);background:#fff}
+.btn:active{transform:scale(.985)}
+.cta{position:sticky;bottom:0;padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(244,240,255,0),#F4F0FF 30%);margin-top:16px;z-index:5}
+.cta .btn+.btn{margin-top:10px}
+/* machine head card */
+.mh{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-top:12px;background:#F1ECFF;border-radius:16px;border:1px solid #E5DCFF}
+.mh .ib{background:#fff}
+.mh b{font-size:17.5px;font-weight:800;display:block}
+.mh small{font-size:13.5px;color:var(--s)}
+.sec{font-size:17px;font-weight:800;margin-top:22px;display:flex;align-items:center;gap:6px}
+.tbl{margin-top:10px;background:var(--pll);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.tr{display:flex;justify-content:space-between;padding:12px 14px;font-size:14.5px;color:#3B3654}
+.tr+.tr{border-top:1px solid #ECE6FB}
+.tr.tot{background:#EFE9FF;font-weight:800;font-size:15.5px;color:var(--t)}
+.tr.tot span:last-child{color:var(--p);font-size:19px}
+.radio{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;margin-top:8px}
+.radio.on{border-color:#9C80FF;background:#F6F2FF}
+.rd{width:22px;height:22px;border-radius:50%;border:2px solid #CFC6E8;flex-shrink:0;display:grid;place-items:center}
+.radio.on .rd{border-color:var(--p);background:var(--p);box-shadow:inset 0 0 0 4px #fff}
+.radio b{font-size:15.5px;font-weight:700;display:block}
+.radio small{font-size:13px;color:var(--p);font-weight:600}
+.radio small.warn{color:var(--r)}
+.note{display:flex;align-items:center;gap:12px;padding:14px;margin-top:14px;border-radius:14px;background:#F1ECFF;font-size:13.5px;color:var(--p);font-weight:700;line-height:1.45}
+.note .ci{color:var(--p)}
+.courses{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cs{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 6px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:#3B3654}
+.cs b{font-size:15px;font-weight:800;display:block;color:var(--t)}
+.cs small{font-size:12.5px;color:var(--s)}
+.cs.on{border-color:#9C80FF;background:#F3EEFF}
+.cs.on b{color:var(--p)}
+.chk{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;margin-top:10px;font-weight:700;font-size:15px}
+.cb{width:22px;height:22px;border-radius:7px;border:2px solid #CFC6E8;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.chk.on .cb{background:var(--p);border-color:var(--p)}
+.chk .plus{margin-left:auto;color:var(--p);font-weight:800}
+/* scan */
+.scanwrap{position:relative;margin-top:16px;border-radius:22px;overflow:hidden;height:min(62vh,500px);background:linear-gradient(160deg,#6E7077 0%,#4A4C52 45%,#2D2E33 100%)}
+.scanwrap .panel{position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(180deg,#77797F,#5A5C62);border-bottom:3px solid #3A3B40}
+.scanwrap .disp{position:absolute;left:8%;top:6%;width:22%;height:10%;background:#1E1F23;border-radius:6px;box-shadow:inset 0 0 0 2px #4b4d53}
+.scanwrap .knob{position:absolute;left:40%;top:7%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#9a9ca2,#3c3d42);}
+.scanwrap .door{position:absolute;left:-38%;top:34%;width:95%;aspect-ratio:1;border-radius:50%;border:14px solid #8E9096;background:radial-gradient(circle at 60% 40%,#3a3c44 0%,#1d1e23 70%);box-shadow:0 0 0 6px #45474d}
+.qrlab{position:absolute;left:50%;top:50%;transform:translate(-40%,-46%) rotate(-1.5deg);background:#F4F4F6;border-radius:12px;padding:12px 14px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);text-align:center;width:128px}
+.qrlab .logo b{font-size:17px}
+.qrlab .logo{align-items:center;padding:0}
+.qrlab em{display:block;font-style:normal;font-size:13px;font-weight:700;color:#333;margin-top:4px}
+.frame{position:absolute;left:50%;top:50%;width:190px;height:210px;transform:translate(-44%,-48%)}
+.frame i{position:absolute;width:40px;height:40px;border:5px solid #B79CFF;filter:drop-shadow(0 0 8px rgba(160,120,255,.9))}
+.frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+.frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
+.frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 14px}
+.frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.scanline{position:absolute;left:10px;right:10px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#C9B5FF,transparent);box-shadow:0 0 12px #A88BFF;animation:scan 1.6s ease-in-out infinite}
+@keyframes scan{0%{top:12px}50%{top:calc(100% - 14px)}100%{top:12px}}
+.scanbtns{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:space-around;color:#fff;font-size:13px;font-weight:600}
+.scanbtns button{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;text-align:center}
+.scanbtns .cir{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.85);display:grid;place-items:center;background:rgba(0,0,0,.25)}
+.scanok{position:absolute;inset:0;display:grid;place-items:center;background:rgba(40,20,110,.55);opacity:0;transition:opacity .25s;pointer-events:none}
+.scanok.on{opacity:1}
+.scanok div{background:#fff;border-radius:18px;padding:18px 26px;text-align:center;font-weight:800;font-size:16px;transform:scale(.9);transition:transform .25s}
+.scanok.on div{transform:scale(1)}
+.scanok .ck{width:48px;height:48px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;margin:0 auto 8px}
+.scanhint{font-size:13px;color:var(--s2);text-align:center;margin-top:10px}
+/* device */
+.dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:6px}
+.dhead .h1{margin:0}
+.dhead small{font-size:14px;color:var(--s)}
+.ringwrap{position:relative;width:min(76vw,290px);aspect-ratio:1;margin:18px auto 0}
+.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ringin .lb{font-size:16px;font-weight:800;color:var(--p);margin-top:4px}
+.ringin .lb2{font-size:15px;color:#3B3654;margin-top:6px}
+.ringin .big{font-size:46px;font-weight:800;color:var(--p);letter-spacing:-.04em;line-height:1.15}
+.ringin .big.o{color:var(--o)}
+.ringin .big.sm{font-size:36px}
+.ringin .tot{font-size:14px;color:var(--s)}
+.bub{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#DCD0FF);box-shadow:0 2px 8px rgba(120,90,230,.2)}
+.steps{display:flex;align-items:flex-start;justify-content:space-between;margin:18px 6px 0;position:relative}
+.steps:before{content:"";position:absolute;left:8%;right:8%;top:19px;border-top:2px dashed #D6CCF5}
+.stp{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--s);position:relative;z-index:1;width:25%}
+.stp .c{width:40px;height:40px;border-radius:50%;background:#EFEAFF;display:grid;place-items:center;color:#9C8DD0;border:2px solid #fff}
+.stp.on{color:var(--p);font-weight:800}
+.stp.on .c{background:var(--p);color:#fff;box-shadow:0 4px 12px rgba(106,61,240,.35)}
+.stp.done .c{background:#DCD0FF;color:var(--p)}
+.opt{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.opt+.opt{border-top:1px solid var(--line)}
+.opt b{font-size:15px;font-weight:800;display:block}
+.opt small{font-size:12.5px;color:var(--s)}
+.sw{margin-left:auto;width:48px;height:28px;border-radius:20px;background:#D9D3EA;position:relative;transition:.2s;flex-shrink:0}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.sw.on{background:var(--p)}
+.sw.on:after{left:23px}
+.demo{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--p);background:#EDE6FF;border-radius:20px;padding:5px 11px}
+.illu{width:180px;height:180px;margin:22px auto 0;border-radius:50%;background:radial-gradient(circle at 50% 45%,#F3EEFF 0%,#E8DFFF 70%);display:grid;place-items:center;position:relative;color:var(--p)}
+.illu .badge{position:absolute;right:38px;bottom:40px;width:40px;height:40px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;border:3px solid #fff}
+.illu .warnb{position:absolute;right:28px;bottom:34px}
+.big-t{font-size:22px;font-weight:800;letter-spacing:-.04em;text-align:center;margin-top:18px;line-height:1.35}
+.obox{margin-top:16px;border-radius:16px;background:var(--ol);padding:16px;text-align:center;border:1px solid #FBE1BE}
+.obox .l{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;color:#5A4630}
+.obox .v{font-size:32px;font-weight:800;color:var(--o);letter-spacing:-.03em;margin-top:2px}
+.obox small{font-size:13px;color:#8A7356}
+.gbox{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;border-radius:16px;background:var(--ol);padding:16px;border:1px solid #FBE1BE}
+.gbox b{font-size:15px;display:block}
+.gbox .v{font-size:21px;font-weight:800;color:var(--o)}
+.gbox small{font-size:12.5px;color:#8A7356}
+/* report */
+.rtab{display:grid;grid-template-columns:1fr 1fr;background:#EEE8FF;border-radius:14px;padding:4px;margin-top:12px}
+.rtab button{padding:10px 0;border-radius:11px;text-align:center;font-weight:700;font-size:15px;color:#3B3654}
+.rtab button.on{background:linear-gradient(135deg,#7B50FF,#5F31EC);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:8px 13px;border-radius:20px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:700;color:#3B3654}
+.chip.on{border-color:var(--p);background:var(--p);color:#fff}
+.chip:disabled{opacity:.38}
+.ropt{display:flex;align-items:center;gap:12px;width:100%;padding:15px 14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;margin-top:8px}
+.ropt.on{border-color:#9C80FF;background:#F6F2FF}
+.ropt b{font-size:15.5px;font-weight:800;line-height:1.35}
+.ropt small{display:block;font-size:12.5px;color:var(--s);font-weight:500}
+.ropt .oi{color:var(--p)}
+.ta{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px;background:#fff;resize:none;margin-top:8px;outline:none;color:var(--t)}
+.ta:focus{border-color:#9C80FF}
+.photo{display:flex;align-items:center;justify-content:center;gap:8px;height:84px;border-radius:14px;border:1.5px dashed #C8B9F5;color:var(--p);font-weight:700;margin-top:10px;background:#FBF9FF;width:100%}
+.empty{padding:22px 16px;text-align:center;color:var(--s);font-size:14px;line-height:1.6;margin-top:10px}
+.okc{width:96px;height:96px;border-radius:50%;margin:44px auto 0;background:radial-gradient(circle,#EDE6FF 0%,#E3D9FF 100%);display:grid;place-items:center}
+.okc div{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#7B50FF,#5F31EC);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(106,61,240,.35)}
+.kv{margin-top:22px;padding:4px 16px}
+.kv .tr{padding:13px 0;font-size:14.5px}
+.kv .tr span:last-child{font-weight:800;color:var(--t)}
+/* benefits */
+.bhero{position:relative;margin-top:10px}
+.bhero .h1{font-size:28px;display:inline-block;position:relative}
+.bhero .h1 svg{position:absolute;left:0;bottom:-8px}
+.bhero .sub{margin-top:14px}
+.bhero .tk{position:absolute;right:-6px;top:-8px;width:140px}
+.bpt{display:flex;align-items:center;margin-top:22px;padding:18px 14px}
+.bpt .half{flex:1;display:flex;align-items:center;gap:10px}
+.bpt .half+.half{border-left:1px solid var(--line);padding-left:14px}
+.bpt b{font-size:16px;font-weight:800;display:block}
+.bpt .big{font-size:27px;font-weight:800;letter-spacing:-.03em}
+.bpt small{font-size:12px;color:var(--s);line-height:1.4;display:block}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bc{display:flex;align-items:center;gap:8px;padding:16px 10px;min-width:0}
+.bc>div{min-width:0}
+.bc .bi{color:var(--p)}
+.bc b{font-size:16.5px;font-weight:800;display:block}
+.bc span{display:inline-block;margin-top:6px;font-size:12px;color:#3B3654;background:var(--pl);border-radius:20px;padding:3px 9px;white-space:nowrap}
+.bc span em{font-style:normal;color:var(--p);font-weight:800;font-size:15px}
+.bban{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px;background:linear-gradient(120deg,#F3EEFF,#E9E0FF);border-radius:18px;border:1px solid #E2D8FF}
+.bban b{font-size:18px;font-weight:800;color:var(--p);display:block;letter-spacing:-.03em}
+.bban small{font-size:12.5px;color:#3B3654;line-height:1.45;display:block;margin-top:4px}
+/* alarm */
+.ftabs{display:flex;gap:8px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+.ftabs button{flex:1;min-width:70px;padding:10px 12px;border-radius:24px;background:#ECE6FF;font-weight:700;font-size:14.5px;color:#3B3654;text-align:center;white-space:nowrap}
+.ftabs button.on{background:linear-gradient(135deg,#7B50FF,#5F31EC);color:#fff}
+.nf{display:flex;align-items:center;gap:12px;width:100%;padding:16px 14px;margin-top:10px;position:relative}
+.nf .ib{width:46px;height:46px}
+.nf .tx{flex:1;min-width:0}
+.nf .t1{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.nf b{font-size:16px;font-weight:800}
+.nf time{font-size:12.5px;color:var(--s);white-space:nowrap}
+.nf p{font-size:13.5px;color:#4A4560;margin-top:3px;line-height:1.4}
+.nf p em{font-style:normal;color:var(--p);font-weight:800}
+.nf .ud{position:absolute;left:12px;top:12px;width:8px;height:8px;border-radius:50%;background:#F0344A}
+/* my */
+.prof{position:relative;margin-top:10px;padding:18px 16px 14px;border-radius:20px;background:linear-gradient(120deg,#F1ECFF,#E4D9FF);border:1px solid #E0D5FF;overflow:hidden}
+.av{width:56px;height:56px;border-radius:50%;background:#E3D9FF;display:grid;place-items:center;color:#7D60D8;border:3px solid #fff}
+.prof .nm{font-size:19px;font-weight:800;display:flex;align-items:center;gap:4px}
+.prof .pt{display:flex;align-items:center;gap:8px;font-size:25px;font-weight:800;color:var(--p);margin-top:4px}
+.prof .illu2{position:absolute;right:-4px;top:4px;width:118px}
+.prof .bt{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;color:#3B3654;flex-wrap:wrap}
+.prof .bt b{font-weight:800}
+.prof .chg{margin-left:auto;background:linear-gradient(135deg,#7B50FF,#5F31EC);color:#fff;font-weight:800;font-size:14px;padding:9px 14px;border-radius:12px;display:inline-flex;align-items:center;gap:4px}
+.ms{font-size:16.5px;font-weight:800;margin-top:20px;display:flex;justify-content:space-between;align-items:center}
+.ms3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;padding:12px 4px;background:#F3EFFF;border:1px solid var(--line);border-radius:16px}
+.ms3 .st{justify-content:flex-start;padding-left:10px}
+.ms3 .st{gap:6px;padding-left:8px}
+.ms3 .st b{font-size:16px}
+.ms3 .st small{font-size:11px;white-space:nowrap;letter-spacing:-.05em}
+.ms3 .si svg{width:21px;height:21px}
+.inf3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;padding:12px 4px;background:#F3EFFF;border:1px solid var(--line);border-radius:16px;font-size:12.5px;font-weight:600;letter-spacing:-.05em}
+.inf3 div{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;position:relative}
+.inf3 div+div:before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:1px;background:#DED6F7}
+.menu{margin-top:8px;padding:2px 0}
+.mi{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;font-size:15px;font-weight:600}
+.mi+.mi{border-top:1px solid var(--line)}
+.mi .chev{margin-left:auto}
+.mi .mic{color:var(--p)}
+.bc{padding:16px 8px}.bc span{padding:3px 7px}
+@media(max-width:380px){.hero-illu{width:98px;right:-36px;top:14px}.hero-t{font-size:19px}.qb{font-size:13px;letter-spacing:-.06em}.bhero .h1{font-size:24px}.bhero .tk{width:108px;right:-20px;top:4px}.bc .bi svg{width:30px;height:30px}.bc b{font-size:15px}.bc span{font-size:11px;padding:3px 6px}.bc span em{font-size:13.5px}.greet{font-size:23px}}
+/* toast */, sheet, drawer */
+#toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-140%);width:min(calc(100% - 24px),416px);z-index:100;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
+#toast.on{transform:translate(-50%,0)}
+.tst{display:flex;align-items:center;gap:12px;background:rgba(30,22,60,.94);color:#fff;border-radius:18px;padding:13px 16px;box-shadow:0 12px 30px rgba(20,10,60,.3);font-size:14.5px;font-weight:600;line-height:1.4}
+.tst .ti2{width:34px;height:34px;border-radius:11px;background:#7B50FF;display:grid;place-items:center;flex-shrink:0}
+.tst small{display:block;font-weight:500;opacity:.8;font-size:13px}
+.ov{position:fixed;inset:0;background:rgba(25,15,60,.42);z-index:90;opacity:0;transition:opacity .25s;display:flex;justify-content:center;align-items:flex-end}
+.ov.on{opacity:1}
+.sheet{width:min(100%,440px);background:#fff;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.ov.on .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:5px;background:#DDD6EE;margin:0 auto 14px}
+.sopt{display:flex;align-items:center;gap:12px;width:100%;padding:15px 14px;border-radius:14px;border:1.5px solid var(--line);margin-top:8px;font-weight:700;font-size:15.5px}
+.sopt.on{border-color:#9C80FF;background:#F6F2FF;color:var(--p)}
+.sopt small{margin-left:auto;font-size:13px;color:var(--s);font-weight:600}
+.drawer{position:fixed;top:0;bottom:0;right:max(0px,calc(50% - 220px));width:min(78%,320px);background:#fff;z-index:95;transform:translateX(110%);transition:transform .3s cubic-bezier(.2,.9,.3,1);padding:calc(20px + env(safe-area-inset-top)) 16px 20px;box-shadow:-10px 0 40px rgba(40,20,100,.18);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer .mi{padding:14px 6px}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fade{animation:fd .25s ease}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="phone"><main id="app"></main></div>
+<nav id="tabbar"></nav>
+<div id="toast"></div>
+<div id="layer"></div>
+<script>
+"use strict";
+/* ───────── icons ───────── */
+const IC={
+home:'<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/>',
+washer:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 7.5h16"/><circle cx="12" cy="14" r="4.2"/><circle cx="7.3" cy="5.3" r=".5" fill="currentColor"/><circle cx="9.6" cy="5.3" r=".5" fill="currentColor"/>',
+dryer:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 7.5h16"/><path d="M9.3 11c-.9.9.9 1.8 0 2.7s.9 1.8 0 2.7M12 11c-.9.9.9 1.8 0 2.7s.9 1.8 0 2.7M14.7 11c-.9.9.9 1.8 0 2.7s.9 1.8 0 2.7"/>',
+gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13"/><path d="M12 8S10.5 3.6 8 4.2C6 4.8 6.6 8 9 8M12 8s1.5-4.4 4-3.8c2 .6 1.4 3.8-1 3.8"/>',
+bell:'<path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 7 2.5 7h-17S6 15 6 9.5"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+chevR:'<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
+chevL:'<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+qr:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="7.5" y="7.5" width="3.5" height="3.5" rx=".6"/><rect x="13" y="7.5" width="3.5" height="3.5" rx=".6"/><rect x="7.5" y="13" width="3.5" height="3.5" rx=".6"/><path d="M13 13h1.6v1.6M16.5 13.2v.01M13 16.5h3.5V15"/>',
+devices:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9.5h18M6.5 7.2h.01M9 7.2h.01"/><path d="M7 13.5h7M7 16h4"/>',
+pinf:'<path d="M12 21.5s-7.2-6.3-7.2-11.8a7.2 7.2 0 0 1 14.4 0c0 5.5-7.2 11.8-7.2 11.8z" fill="currentColor" stroke="none"/><circle cx="12" cy="9.7" r="2.6" fill="#fff" stroke="none"/>',
+pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+cardplus:'<rect x="3" y="5" width="18" height="14" rx="2.5" fill="currentColor" stroke="none"/><path d="M15.5 12h4M17.5 10v4" stroke="#fff"/>',
+layers:'<path d="m12 3.5 9 4.7-9 4.7-9-4.7z"/><path d="m3 12.2 9 4.7 9-4.7"/><path d="m3 16.2 9 4.7 9-4.7"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.3 2"/>',
+coins:'<ellipse cx="9" cy="6" rx="6" ry="2.6"/><path d="M3 6v4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V6"/><path d="M3 10v4c0 1.4 2.7 2.6 6 2.6"/><ellipse cx="15" cy="14" rx="6" ry="2.6"/><path d="M9 14v4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6v-4"/>',
+calcheck:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15.2 2 2 4-4"/>',
+store:'<path d="M4 9.5 5.6 4h12.8L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.2 12v8.5h13.6V12"/><path d="M10 20.5v-5h4v5"/>',
+cup:'<path d="M6 8.5h12l-1.3 11.7a1 1 0 0 1-1 .8H8.3a1 1 0 0 1-1-.8z"/><path d="M5 5.5h14v3H5z"/><path d="M8 5.5l1-2.5h6l1 2.5"/>',
+stack:'<rect x="3.5" y="14" width="17" height="6" rx="1.6"/><rect x="4.5" y="8.5" width="15" height="5.5" rx="1.6"/><path d="M6 8.5 7 4h10l1 4.5"/>',
+clap:'<rect x="3" y="9" width="18" height="12" rx="1.6"/><path d="M3 9 4.4 4.6 19.2 3.4 20.6 7.8"/><path d="m8 4.2 2 4.5M13 3.8l2 4.6"/><path d="m10.5 12.5 4 2.5-4 2.5z"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.2M12 7.8v.01"/>',
+flag:'<path d="M5.5 21V4"/><path d="M5.5 4.5h11.5l-2.3 4 2.3 4H5.5"/>',
+flagf:'<path d="M5.5 21V4" /><path d="M5.5 4.5h11.5l-2.3 4 2.3 4H5.5z" fill="currentColor"/>',
+alert:'<path d="M10.3 4.2 2.7 17.4A2 2 0 0 0 4.4 20.4h15.2a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.2M12 17v.01"/>',
+wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>',
+msg:'<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',
+basket:'<path d="M3 10h18l-1.8 9.2a1 1 0 0 1-1 .8H5.8a1 1 0 0 1-1-.8z"/><path d="m7.5 10 3.5-6M16.5 10 13 4"/><path d="M9 13.5v3.5M12 13.5v3.5M15 13.5v3.5"/>',
+check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+shirt:'<path d="M8.5 3.5 3.5 6.3l2 4.4 2-.9V20.5h9V9.8l2 .9 2-4.4-5-2.8a3.5 3.5 0 0 1-7 0z"/>',
+drop:'<path d="M12 3.5s6 6.2 6 10.8a6 6 0 0 1-12 0c0-4.6 6-10.8 6-10.8z"/>',
+spin:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".9" fill="currentColor"/>',
+checkc:'<circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.3 2.6 2.6 5-5.2"/>',
+bolt:'<path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/>',
+image:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="9" cy="9" r="1.6"/><path d="m20.5 15-4.5-4.5-9.5 10"/>',
+bank:'<path d="M3 9.5 12 4l9 5.5"/><path d="M5.5 10.5v7M9.8 10.5v7M14.2 10.5v7M18.5 10.5v7"/><path d="M3 20.5h18"/>',
+card:'<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 10h18M7 15h3"/>',
+shield:'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/>',
+cap:'<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.5V16c0 1.3 2.7 3 6 3s6-1.7 6-3v-4.5"/><path d="M22 9.5V14"/>',
+phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/>',
+receipt:'<path d="M5 3h14v18l-2.3-1.5L14.3 21 12 19.5 9.7 21l-2.4-1.5L5 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+headset:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4" height="6" rx="1.5"/><rect x="17" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.4-1.6 2-4 2h-2"/>',
+hourglass:'<path d="M6 3h12M6 21h12"/><path d="M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
+inf:'<path d="M7.5 8.5C4 8.5 2.5 10.5 2.5 12s1.5 3.5 5 3.5c3 0 6-7 9-7 3.5 0 5 2 5 3.5s-1.5 3.5-5 3.5c-3 0-6-7-9-7z"/>',
+yarn:'<circle cx="12" cy="12" r="8.5"/><path d="M5 9c4 0 9 2 12 7M4.5 13c3.5 0 7 1.5 9 5.5M8 4.5c3 1.5 6 5 7 11M12.5 3.6c2.5 2 4 5 4.3 9"/>',
+plusbox:'<rect x="7" y="7" width="13" height="13" rx="2.2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/><path d="M13.5 11v5M11 13.5h5"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+snow:'<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="m9.5 4 2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',
+refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4.5h-4.5"/>',
+sparkle:'<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/>',
+camera:'<path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'
+};
+const ic=(n,s=24,w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+const swoosh=(w=104)=>`<svg width="${w}" height="9" viewBox="0 0 104 9"><path d="M3 6.5C30 2 70 1.2 101 4.2" stroke="url(#lg1)" stroke-width="3.4" fill="none" stroke-linecap="round"/><defs><linearGradient id="lg1"><stop offset="0" stop-color="#5B2FE8"/><stop offset="1" stop-color="#9A72FF"/></linearGradient></defs></svg>`;
+const logo=(cls='')=>`<span class="logo ${cls}"><b>Laundit!</b>${swoosh(cls?84:100)}</span>`;
+
+/* illustrations */
+function washIllu(){return `<svg viewBox="0 0 150 125"><defs><linearGradient id="wb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E2D7FF"/></linearGradient><radialGradient id="wd" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#E4DAFF"/><stop offset=".6" stop-color="#A486FA"/><stop offset="1" stop-color="#7C56F2"/></radialGradient><linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9E7FFF"/><stop offset="1" stop-color="#6A3DF0"/></linearGradient></defs>
+<ellipse cx="80" cy="117" rx="62" ry="6" fill="#CDBFFA" opacity=".6"/>
+<rect x="40" y="10" width="78" height="104" rx="13" fill="url(#wb)" stroke="#D4C7FB" stroke-width="1.5"/>
+<path d="M40 30h78" stroke="#DCD1FC" stroke-width="1.5"/>
+<circle cx="54" cy="20" r="3.4" fill="#B9A6F7"/><circle cx="64" cy="20" r="2.4" fill="#D3C6FB"/><rect x="86" y="16.5" width="22" height="7" rx="3.5" fill="#C9B9FA"/>
+<circle cx="79" cy="70" r="29" fill="#fff" stroke="#CBBCF8" stroke-width="5"/>
+<circle cx="79" cy="70" r="22" fill="url(#wd)"/>
+<path d="M63 76c9 7 24 7 32 0" stroke="#fff" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>
+<ellipse cx="72" cy="62" rx="6" ry="4" fill="#fff" opacity=".6"/>
+<path d="M98 94h44l-5.5 21h-33z" fill="url(#bk)"/>
+<path d="M104 100h33M106 106h29M108 112h25M109 94l3 21M120 94v21M131 94l-3 21" stroke="#fff" stroke-width="1.4" opacity=".55"/>
+<ellipse cx="111" cy="92" rx="11" ry="6" fill="#fff"/><ellipse cx="126" cy="91" rx="10" ry="6.5" fill="#EFE9FF"/><ellipse cx="119" cy="88" rx="8" ry="5" fill="#fff"/>
+<path d="M22 22l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#B49CFF" opacity=".9"/><path d="M132 14l1.5 3.6 3.6 1.5-3.6 1.5-1.5 3.6-1.5-3.6-3.6-1.5 3.6-1.5z" fill="#C9B6FF"/><path d="M30 4l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#D3C5FF"/>
+</svg>`}
+function ticketIllu(){return `<svg viewBox="0 0 150 120"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A88BFF"/><stop offset="1" stop-color="#6A3DF0"/></linearGradient></defs>
+<g transform="rotate(-14 75 62)"><path d="M28 32h94a6 6 0 0 1 6 6v12a10 10 0 0 0 0 20v12a6 6 0 0 1-6 6H28a6 6 0 0 1-6-6V70a10 10 0 0 0 0-20V38a6 6 0 0 1 6-6z" fill="url(#tg)"/><path d="M28 32h94a6 6 0 0 1 6 6v6H22v-6a6 6 0 0 1 6-6z" fill="#fff" opacity=".12"/>
+<path d="M98 36v52" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".5"/>
+<text x="60" y="73" text-anchor="middle" font-size="38" font-weight="900" fill="#fff" font-family="Pretendard Variable,Pretendard,sans-serif">%</text></g>
+<path d="M118 6l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#B49CFF"/><path d="M30 10l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" fill="#CDBDFF"/>
+<path d="M108 102l4 3M112 96l5 0M118 90l3 -3" stroke="#B49CFF" stroke-width="3" stroke-linecap="round"/></svg>`}
+function giftIllu(){return `<svg width="76" height="66" viewBox="0 0 76 66"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9E0FF"/><stop offset="1" stop-color="#C3ADFF"/></linearGradient></defs><rect x="10" y="26" width="56" height="36" rx="5" fill="url(#gg)"/><rect x="6" y="18" width="64" height="12" rx="4" fill="#D9CCFF"/><rect x="33" y="18" width="10" height="44" fill="#7B50FF"/><path d="M38 18c-6-12-20-14-20-5 0 5 10 5 20 5zM38 18c6-12 20-14 20-5 0 5-10 5-20 5z" fill="none" stroke="#7B50FF" stroke-width="4"/></svg>`}
+function qrSvg(seed=7,size=86){let s=seed;const r=()=>{s=(s*9301+49297)%233280;return s/233280};const N=21,c=size/N;let o='';const fin=(x,y)=>{o+=`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}" fill="#111"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}" fill="#111"/>`};
+for(let y=0;y<N;y++)for(let x=0;x<N;x++){const inF=(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);if(!inF&&r()>.52)o+=`<rect x="${x*c}" y="${y*c}" width="${c+.3}" height="${c+.3}" fill="#111"/>`}
+fin(0,0);fin(14,0);fin(0,14);return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="margin:6px auto 0"><rect width="${size}" height="${size}" fill="#fff"/>${o}</svg>`}
+
+/* ───────── state ───────── */
+const SPEED=60; // 내 세탁: 실제 1초 = 1분
+const now=()=>Date.now();
+const T0=now();
+const S={
+  points:1656, monthPts:520, washCnt:8, dryCnt:5, okCnt:8, lastPay:4000,
+  room:0, rooms:['○○대학교 기숙사 2층 세탁실','○○대학교 기숙사 4층 세탁실','○○대학교 기숙사 B동 1층 세탁실'],
+  machines:[
+    {id:'w1',type:'w',no:'01',kg:9,status:'avail'},
+    {id:'w2',type:'w',no:'02',kg:9,status:'run',endAt:T0+(23*60+40)*1e3,dur:50},
+    {id:'w3',type:'w',no:'03',kg:12,status:'pick',pickEnd:T0+(2*60+50)*1e3},
+    {id:'w4',type:'w',no:'04',kg:12,status:'maint'},
+    {id:'d1',type:'d',no:'01',kg:15,status:'avail'},
+    {id:'d2',type:'d',no:'02',kg:15,status:'avail'},
+    {id:'d3',type:'d',no:'03',kg:15,status:'run',endAt:T0+(15*60+40)*1e3,dur:60},
+  ],
+  notifs:[
+    {cat:'point',icon:'coins',title:'포인트가 적립되었어요!',body:'세탁 이용 포인트 <em>50P</em>가 적립되었습니다.',time:'오전 9:00',unread:true},
+    {cat:'wash',icon:'hourglass',title:'세탁물 회수 안내',body:'세탁 완료 후 30분 이내에 세탁물을 회수해 주세요.',time:'어제 오후 2:27'},
+    {cat:'wash',icon:'washer',title:'세탁이 완료되었어요!',body:'세탁기 01 · 세탁이 완료되었습니다.',time:'어제 오후 2:27'},
+    {cat:'wash',icon:'clock',title:'세탁 종료 10분 전',body:'세탁기 01 · 약 10분 후 세탁이 완료됩니다.',time:'어제 오후 2:17'},
+    {cat:'info',icon:'info',title:'빈 세탁기 안내',body:'현재 세탁실에 즉시 이용 가능한 세탁기가 있어요.',time:'어제 오후 1:40'},
+  ],
+  washTab:'w', alarmF:'all', notifyOn:true, watch:{},
+  pay:{method:'point'}, setup:{course:0,opt:true},
+  rep:{tab:'normal',target:null,opt:null,text:''}, chargeAmt:10000, lastReport:null
+};
+const COURSES={
+  w:[{n:'표준세탁',m:50,i:'shirt'},{n:'간편세탁',m:30,i:'bolt'},{n:'울/섬세',m:40,i:'yarn'},{n:'강력세탁',m:70,i:'plusbox'}],
+  d:[{n:'표준건조',m:40,i:'dryer'},{n:'쾌속건조',m:30,i:'bolt'},{n:'저온건조',m:50,i:'snow'},{n:'섬세건조',m:45,i:'yarn'}]
+};
+const PRICE={w:3500,d:2500};
+const OPT={w:{n:'섬유유연제 투입',p:500},d:{n:'향균 건조시트 투입',p:300}};
+const byId=id=>S.machines.find(m=>m.id===id);
+const name=m=>(m.type==='w'?'세탁기 ':'건조기 ')+m.no;
+const kind=m=>m.type==='w'?'일반세탁':'일반건조';
+const verb=m=>m.type==='w'?'세탁':'건조';
+const won=n=>n.toLocaleString('ko-KR');
+const pad=n=>String(n).padStart(2,'0');
+function remMs(m){if(m.status==='run')return Math.max(0,m.endAt-now());if(m.status==='pick')return Math.max(0,m.pickEnd-now());return 0}
+const sim=m=>remMs(m)*(m.mine?SPEED:1);
+const total=m=>m.status==='run'?m.dur*60e3:30*60e3;
+const mins=ms=>Math.max(0,Math.ceil(ms/60000));
+function ms2(ms){const s=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(s/60)}분 ${pad(s%60)}초`}
+function clock(d=new Date()){const h=d.getHours();return `${h<12?'오전':'오후'} ${h%12||12}:${pad(d.getMinutes())}`}
+function stamp(d=new Date()){return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
+const unread=()=>S.notifs.some(n=>n.unread);
+
+/* ───────── router ───────── */
+let stack=[{name:'home'}];
+const cur=()=>stack[stack.length-1];
+const TABS=['home','wash','benefit','alarm','my'];
+function go(name,p={}){stack.push({name,...p});history.pushState({},'');render(true)}
+function tab(n){stack=[{name:n}];render(true)}
+function setStack(arr){stack=arr;history.pushState({},'');render(true)}
+function back(){if(stack.length>1)history.back();else tab('home')}
+window.addEventListener('popstate',()=>{closeLayer();if(stack.length>1){stack.pop();render(true)}});
+
+/* ───────── header / tabbar ───────── */
+function hdr(backBtn=true){return `<header class="hdr">${backBtn?`<button class="ibtn" data-act="back" aria-label="뒤로">${ic('chevL',26,2.2)}</button>`:''}${logo(backBtn?'sm':'')}<div class="sp"></div><button class="ibtn" data-act="tab" data-arg="alarm" aria-label="알림">${ic('bell',25)}${unread()?'<i class="dot"></i>':''}</button><button class="ibtn" data-act="drawer" aria-label="메뉴">${ic('menu',26,2.1)}</button></header>`}
+function tabbar(){const it=[['home','home','홈'],['wash','washer','세탁하기'],['benefit','gift','혜택'],['alarm','bell','알림'],['my','user','마이']];const c=cur().name;
+return `<div class="tb">${it.map(([k,i,l])=>`<button class="ti ${c===k?'on':''}" data-act="tab" data-arg="${k}">${ic(i,24,c===k?2.1:1.8)}${l}${k==='alarm'&&unread()?'<i class="dot"></i>':''}</button>`).join('')}</div>`}
+
+/* ───────── screens ───────── */
+const SC={};
+SC.home=()=>{
+  const wa=S.machines.filter(m=>m.type==='w'&&m.status==='avail').length, da=S.machines.filter(m=>m.type==='d'&&m.status==='avail').length;
+  const mine=S.machines.filter(m=>m.mine);
+  return hdr(false)+`<section class="pad fade">
+  <h1 class="greet">○○○님, 안녕하세요!</h1>
+  <button class="ptline" data-act="tab" data-arg="my"><i class="pb">P</i><span>${won(S.points)}P</span>${ic('chevR',20,2.4)}</button>
+  <button class="roomsel press" data-act="room"><span class="cp">${ic('pinf',22)}</span><span class="rt2">${S.rooms[S.room]}</span><span class="chev" style="flex:0">${ic('chevR',20)}</span></button>
+  <div class="hero">
+    <div class="hero-t">${wa+da?'지금 세탁실 이용 가능해요!':'지금은 모든 기기가 사용 중이에요'}</div>
+    <div class="hero-s"><div class="hs"><span class="ib">${ic('washer',24)}</span><div><b>세탁기 ${wa}대</b><small>이용 가능</small></div></div><i class="vl"></i>
+    <div class="hs"><span class="ib">${ic('dryer',24)}</span><div><b>건조기 ${da}대</b><small>이용 가능</small></div></div></div>
+    <div class="hero-illu">${washIllu()}</div>
+  </div>
+  <div class="card fast"><span class="ib">${ic('clock',26)}</span><div><div class="lbl">가장 빠른 작동 종료 예정</div><div class="nm" data-live="fastn">-</div></div><div class="rt" data-live="fastt"></div></div>
+  <div class="quick">
+    <button class="qb" data-act="qrhome"><span class="qi">${ic('qr',30,1.8)}</span>QR 스캔</button>
+    <button class="qb" data-act="tab" data-arg="wash"><span class="qi">${ic('devices',30,1.8)}</span>기기 목록</button>
+    <button class="qb" data-act="room"><span class="qi">${ic('pinf',30)}</span>세탁실 선택</button>
+    <button class="qb" data-act="charge"><span class="qi">${ic('cardplus',30)}</span>충전하기</button>
+  </div>
+  ${mine.length?mine.map(m=>`<button class="card myl press" data-act="dev" data-arg="${m.id}"><span class="cp">${ic('layers',30,1.8)}</span><div style="flex:1"><div class="tt">내 세탁물 · ${name(m)}</div><div class="ds" data-live="myds" data-id="${m.id}"></div><div class="bar"><i data-live="mybar" data-id="${m.id}"></i></div></div><span class="chev">${ic('chevR',22)}</span></button>`).join('')
+   :`<button class="card myl press" data-act="tab" data-arg="wash"><span class="cp">${ic('layers',30,1.8)}</span><div style="flex:1"><div class="tt">내 세탁물</div><div class="ds">이용 중인 세탁물이 없습니다.</div></div><span class="chev">${ic('chevR',22)}</span></button>`}
+  <div class="card act"><div class="top"><b>나의 활동</b><span>이번 달 현황</span></div>
+    <div class="stat3"><div class="st"><span class="si">${ic('washer',28,1.7)}</span><div><small>세탁 이용</small><b>${S.washCnt}건</b></div></div>
+    <div class="st"><span class="si">${ic('dryer',28,1.7)}</span><div><small>건조 이용</small><b>${S.dryCnt}건</b></div></div>
+    <div class="st"><i class="pb lg">P</i><div><small>적립 포인트</small><b>${won(S.monthPts)}P</b></div></div></div>
+  </div></section>`};
+
+function row(m){
+  let badge,sub;const st=m.status;
+  if(st==='avail'){badge='<span class="bd g">사용 가능</span>';sub=`<span class="pill" data-act="start" data-arg="${m.id}">${verb(m)} 시작</span>`}
+  else if(st==='run'){badge='<span class="bd p">사용 중</span>';sub=`<span class="rs">남은 <b class="cp" data-live="min" data-id="${m.id}"></b></span>`}
+  else if(st==='pick'){badge='<span class="bd o">회수 대기</span>';sub=`<span class="rs">회수까지 <b class="co" data-live="min" data-id="${m.id}"></b></span>`}
+  else if(st==='over'){badge=`<span class="bd r">${m.mine?'회수 지연':'미회수 의심'}</span>`;sub='<span class="rs cr">유예시간 초과</span>'}
+  else {badge='<span class="bd r">점검 중</span>';sub='<span class="rs" style="color:var(--s)">일시 이용 불가</span>'}
+  return `<button class="mr ${m.mine?'mine':''}" data-act="dev" data-arg="${m.id}"><span class="ib">${ic(m.type==='w'?'washer':'dryer',24)}</span><div><div class="nm">${name(m)}${m.mine?'<span class="tag">내 세탁물</span>':''}</div><div class="sp2">${kind(m)} | ${m.kg}kg</div></div><div class="rr">${badge}${sub}</div></button>`}
+SC.wash=()=>{
+  const t=S.washTab;const list=S.machines.filter(m=>m.type===t);
+  const nw=S.machines.filter(m=>m.type==='w').length,nd=S.machines.filter(m=>m.type==='d').length;
+  return hdr(true)+`<section class="pad fade"><h1 class="h1">세탁실 기기 목록</h1>
+  <button class="roomsel press" data-act="room" style="margin-top:10px"><span class="cp">${ic('pinf',22)}</span><span class="rt2">${S.rooms[S.room]}</span><span class="chev" style="flex:0">${ic('chevR',20)}</span></button>
+  <div class="seg"><button class="sg ${t==='w'?'on':''}" data-act="wtab" data-arg="w">세탁기 (${nw})</button><button class="sg ${t==='d'?'on':''}" data-act="wtab" data-arg="d">건조기 (${nd})</button></div>
+  <div class="legend"><span><i class="lgd" style="border-color:var(--g);background:var(--g)"></i>사용 가능</span><span><i class="lgd" style="border-color:var(--p);background:var(--p)"></i>사용 중</span><span><i class="lgd" style="border-color:var(--o);background:var(--o)"></i>회수 대기</span><span><i class="lgd" style="border-color:var(--r);background:var(--r)"></i>점검 중</span></div>
+  <div class="card mlist">${list.map(row).join('')}</div>
+  <div class="card info"><span class="cp">${ic('info',22)}</span><div><b>세탁물 회수 안내</b><p>세탁 완료 후 <b class="cp" style="font-size:inherit">30분 이내</b> 회수해 주세요.<br>미회수 시 신고가 가능하며,<br>반복 시 이용이 제한될 수 있습니다.</p></div></div>
+  <div class="rbtns"><button class="rb press" data-act="report" data-arg="normal"><div class="row">${ic('alert',20)}일반 신고</div><small>(세탁물·고장·기타)</small></button>
+  <button class="rb press" data-act="report" data-arg="over"><div class="row cp">${ic('flag',20)}미회수 신고</div><small>(30분 경과 후 가능)</small></button></div>
+  </section>`};
+
+SC.scan=({id})=>{const m=byId(id);
+  return hdr(true)+`<section class="pad fade"><h1 class="h1 ctr" style="margin-top:2px">QR 스캔</h1><p class="sub ctr">세탁기 또는 건조기의 QR코드를<br>촬영해 주세요.</p>
+  <div class="scanwrap" data-act="scanskip"><div class="panel"></div><div class="disp"></div><div class="knob"></div><div class="door"></div>
+   <div class="qrlab">${logo('sm')}${qrSvg(id.charCodeAt(1)*7+id.charCodeAt(0))}<em>${name(m)}</em></div>
+   <div class="frame"><i></i><i></i><i></i><i></i><div class="scanline"></div></div>
+   <div class="scanbtns"><button data-act="toast" data-arg="플래시를 켰어요 (데모)"><span class="cir">${ic('bolt',22)}</span>플래시</button><button data-act="toast" data-arg="데모에서는 앨범 선택을 지원하지 않아요"><span class="cir">${ic('image',22)}</span>앨범에서 선택</button></div>
+   <div class="scanok" id="scanok"><div><span class="ck">${ic('check',28,3)}</span>${name(m)} 인식 완료</div></div>
+  </div><p class="scanhint">QR코드를 프레임 안에 맞추면 자동으로 인식돼요</p></section>`};
+
+SC.pay=({id})=>{const m=byId(id),p=PRICE[m.type],pm=S.pay.method,lack=S.points<p;
+  const rd=(k,icn,t,sm)=>`<button class="radio ${pm===k?'on':''}" data-act="pm" data-arg="${k}"><span class="rd"></span>${icn}<div style="flex:1"><b>${t}</b>${sm||''}</div></button>`;
+  return hdr(true)+`<section class="pad fade"><h1 class="h1">이용 결제</h1>
+  <div class="mh"><span class="ib">${ic(m.type==='w'?'washer':'dryer',26)}</span><div><b>${name(m)}</b><small>${kind(m)} | ${m.kg}kg</small></div></div>
+  <div class="sec">이용 요금</div>
+  <div class="tbl"><div class="tr"><span>기본 요금 (${kind(m)})</span><span>${won(p)}원</span></div><div class="tr tot"><span>총 결제 금액</span><span>${won(p)}원</span></div></div>
+  <div class="sec">결제 수단 선택</div>
+  ${rd('point','<i class="pb lg">P</i>','포인트 결제',`<small class="${lack?'warn':''}">보유 포인트 ${won(S.points)}P${lack?' · 잔액 부족':''}</small>`)}
+  ${rd('card',`<span class="cp">${ic('card',26)}</span>`,'간편결제 (카드)')}
+  ${rd('bank',`<span class="cp">${ic('bank',26)}</span>`,'계좌 결제')}
+  <div class="note"><span class="ci">${ic('coins',30,1.7)}</span><div>포인트로 결제 시<br>결제 금액의 5% 추가 적립! (${won(Math.round(p*.05))}P)</div></div>
+  </section><div class="cta"><button class="btn pr" data-act="paynext" data-arg="${id}">${pm==='point'&&lack?'포인트 충전하고 결제하기':'결제하고 다음으로'}</button></div>`};
+
+SC.setup=({id})=>{const m=byId(id),cs=COURSES[m.type],c=cs[S.setup.course],o=OPT[m.type],p=PRICE[m.type],tot=p+(S.setup.opt?o.p:0);
+  return hdr(true)+`<section class="pad fade"><h1 class="h1">${verb(m)} 설정</h1>
+  <div class="mh"><span class="ib">${ic(m.type==='w'?'washer':'dryer',26)}</span><div><b>${name(m)}</b><small>${kind(m)} | ${m.kg}kg</small></div></div>
+  <div class="sec">${verb(m)} 코스 선택 <span style="color:var(--s2)">${ic('info',18)}</span></div>
+  <div class="courses">${cs.map((x,i)=>`<button class="cs ${i===S.setup.course?'on':''}" data-act="course" data-arg="${i}"><span class="${i===S.setup.course?'cp':''}">${ic(x.i,24,1.7)}</span><div><b>${x.n}</b><small>(약 ${x.m}분)</small></div></button>`).join('')}</div>
+  <div class="sec">추가 옵션</div>
+  <button class="chk ${S.setup.opt?'on':''}" data-act="opt"><span class="cb">${S.setup.opt?ic('check',15,3.2):''}</span>${o.n}<span class="plus">+${o.p}원</span></button>
+  <div class="sec">선택 내역</div>
+  <div class="tbl"><div class="tr"><span>${c.n} (약 ${c.m}분)</span><span>${won(p)}원</span></div>${S.setup.opt?`<div class="tr"><span>${o.n}</span><span>+${o.p}원</span></div>`:''}<div class="tr tot"><span>총 이용 금액</span><span>${won(tot)}원</span></div></div>
+  </section><div class="cta"><button class="btn pr" data-act="startwash" data-arg="${id}">${verb(m)} 시작</button></div>`};
+
+function ring(id,color,track='#ECE6FD',w=14){const r=100-w/2-4,C=2*Math.PI*r;
+  return `<svg viewBox="0 0 200 200"><defs><linearGradient id="rg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${color[0]}"/><stop offset="1" stop-color="${color[1]}"/></linearGradient></defs><circle cx="100" cy="100" r="${r}" fill="none" stroke="${track}" stroke-width="${w}"/><circle data-live="ring" data-id="${id}" data-c="${C}" cx="100" cy="100" r="${r}" fill="none" stroke="url(#rg${id})" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>`}
+const bubbles=`<i class="bub" style="width:26px;height:26px;right:6%;top:2%"></i><i class="bub" style="width:12px;height:12px;right:-2%;top:14%"></i><i class="bub" style="width:18px;height:18px;left:-1%;top:58%"></i><i class="bub" style="width:10px;height:10px;left:6%;top:74%"></i><i class="bub" style="width:14px;height:14px;right:0;top:74%"></i>`;
+function stagesOf(m){return m.type==='w'?[['washer','세탁 중'],['drop','헹굼'],['spin','탈수'],['checkc','완료']]:[['dryer','건조 중'],['sun','열풍'],['snow','냉각'],['checkc','완료']]}
+
+SC.device=({id})=>{const m=byId(id);const head=(bd)=>`<div class="dhead"><div><h1 class="h1">${name(m)}</h1><small>${kind(m)} | ${m.kg}kg</small></div>${bd}</div>`;
+  const listBtn=`<button class="btn ol" data-act="tab" data-arg="wash">${m.mine?'세탁실 기기 목록으로':'다른 기기 보기'}</button>`;
+  let body='',cta='';
+  if(m.status==='run'&&m.mine){
+    const st=stagesOf(m);
+    body=`<h1 class="h1">${verb(m)} 진행 중</h1>
+    <div class="ringwrap">${ring(m.id,['#A68BFF','#6A3DF0'],'#E3D9FF',18)}${bubbles}<div class="ringin"><span class="cp">${ic(m.type==='w'?'shirt':'dryer',34,1.6)}</span><div class="lb" data-live="stlabel" data-id="${m.id}">${st[0][1]}</div><div class="lb2">잔여 시간</div><div class="big" data-live="min" data-id="${m.id}"></div><div class="tot">(전체 약 ${m.dur}분)</div></div></div>
+    <div class="ctr mt12"><span class="demo">${ic('bolt',14,2.2)}데모 모드 · 1초가 1분처럼 흘러가요</span></div>
+    <div class="steps">${st.map((s,i)=>`<div class="stp" data-live="step" data-id="${m.id}" data-i="${i}"><span class="c">${ic(s[0],20,1.9)}</span>${s[1]}</div>`).join('')}</div>
+    <div class="card mt20" style="padding:0"><div class="opt"><span style="color:#3B3654">${ic('bell',22)}</span><div><b>${verb(m)} 완료 알림</b><small>${verb(m)}이 완료되면 푸시 알림으로 알려드려요.</small></div><button class="sw ${S.notifyOn?'on':''}" data-act="notifyToggle" aria-label="알림 토글"></button></div>
+    <div class="opt"><span style="color:#3B3654">${ic('inf',22)}</span><div><b>회수 유예 시간</b><small>완료 후 30분 이내 회수해 주세요.</small></div></div></div>`;
+    cta=listBtn;
+  } else if(m.status==='run'){
+    body=head('<span class="bd p">사용 중</span>')+`<div class="ringwrap">${ring(m.id,['#A68BFF','#6A3DF0'],'#E3D9FF',14)}<div class="ringin"><span class="cp">${ic(m.type==='w'?'washer':'dryer',32,1.6)}</span><div class="lb2">작동 종료까지</div><div class="big" data-live="min" data-id="${m.id}"></div><div class="tot">(전체 약 ${m.dur}분)</div></div></div>
+    <div class="card info mt20"><span class="cp">${ic('info',22)}</span><div><p style="margin:0">다른 이용자가 사용 중인 기기예요.<br>작동이 끝나면 알림으로 알려드릴 수 있어요.</p></div></div>`;
+    cta=`<button class="btn pr" data-act="watch" data-arg="${m.id}">${ic('bell',20)}${S.watch[m.id]?'알림 신청 완료':'작동 종료 알림 받기'}</button>`+listBtn;
+  } else if(m.status==='pick'&&m.mine){
+    body=head(`<span class="bd p plain">${verb(m)} 완료</span>`)+`<div class="illu">${ic(m.type==='w'?'washer':'dryer',92,1.3)}<span class="badge">${ic('check',22,3)}</span></div>
+    <div class="big-t">${verb(m)}이 완료되었습니다!</div>
+    <div class="obox"><div class="l">${ic('clock',18)}회수 유예시간</div><div class="v" data-live="ms" data-id="${m.id}"></div><small>(${verb(m)} 완료 후)</small></div>
+    <div class="soft info" style="margin-top:12px"><span class="cp">${ic('info',22)}</span><div><p style="margin:0;color:#3B3654">30분 이내에 세탁물을 회수해 주세요.<br>정상 회수 시 익일 <b class="cp" style="font-size:inherit">50P</b>가 적립돼요.</p></div></div>`;
+    cta=`<button class="btn pr" data-act="collect" data-arg="${m.id}">${ic('basket',22)}세탁물 회수 완료</button>`+listBtn;
+  } else if(m.status==='pick'){
+    body=head('<span class="bd o plain">회수 대기</span>')+`<div class="ringwrap">${ring(m.id,['#FFC069','#F08A12'],'#FDEBD3',14)}<div class="ringin"><div class="lb2">회수까지</div><div class="big o sm" data-live="ms" data-id="${m.id}"></div></div></div>
+    <div class="soft info mt20"><span class="cp">${ic('info',22)}</span><div><p style="margin:0;color:#3B3654">세탁 완료 후 30분의<br>회수 유예시간을 제공합니다.</p></div></div>
+    <div class="gbox"><span class="co">${ic('gift',34,1.7)}</span><div class="ctr"><b>정상 이용 시</b><div class="v">익일 50P 적립</div><small>(신고 미접수 기준)</small></div></div>`;
+    cta=`<button class="btn ol" data-act="reportOn" data-arg="normal:${m.id}">일반 신고하기</button>`;
+  } else if(m.status==='over'&&m.mine){
+    body=head('<span class="bd r plain">회수 지연</span>')+`<div class="illu">${ic(m.type==='w'?'washer':'dryer',92,1.3)}<svg class="warnb" width="50" height="46" viewBox="0 0 50 46"><path d="M21 3.5 2.5 37a4.5 4.5 0 0 0 4 6.5h37a4.5 4.5 0 0 0 4-6.5L29 3.5a4.5 4.5 0 0 0-8 0z" fill="#EB3B3B" stroke="#fff" stroke-width="3"/><path d="M25 15v12M25 34v.5" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg></div>
+    <div class="big-t">회수 유예시간(30분)이<br>지났어요</div>
+    <div class="soft info mt16"><span class="cr">${ic('info',22)}</span><div><p style="margin:0;color:#3B3654">다음 이용자가 미회수 신고를 할 수 있어요.<br>지금 바로 세탁물을 회수해 주세요.</p></div></div>`;
+    cta=`<button class="btn pr" data-act="collect" data-arg="${m.id}">${ic('basket',22)}세탁물 회수 완료</button>`+listBtn;
+  } else if(m.status==='over'){
+    body=head('<span class="bd r plain">미회수 의심</span>')+`<div class="illu">${ic(m.type==='w'?'washer':'dryer',92,1.3)}<svg class="warnb" width="50" height="46" viewBox="0 0 50 46"><path d="M21 3.5 2.5 37a4.5 4.5 0 0 0 4 6.5h37a4.5 4.5 0 0 0 4-6.5L29 3.5a4.5 4.5 0 0 0-8 0z" fill="#EB3B3B" stroke="#fff" stroke-width="3"/><path d="M25 15v12M25 34v.5" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg></div>
+    <div class="big-t">회수 유예시간(30분)이<br>지났습니다.</div>
+    <div class="soft info mt16"><span class="cp">${ic('info',22)}</span><div><p style="margin:0;color:#3B3654">세탁물이 그대로 있는 경우<br>미회수 신고를 진행해 주세요.</p></div></div>`;
+    cta=`<button class="btn pr" data-act="reportOn" data-arg="over:${m.id}">${ic('flagf',20)}미회수 신고하기</button><button class="btn ol" data-act="reportOn" data-arg="normal:${m.id}">일반 신고하기</button>`;
+  } else if(m.status==='maint'){
+    body=head('<span class="bd r plain">점검 중</span>')+`<div class="illu">${ic('wrench',80,1.4)}</div><div class="big-t">점검 중인 기기예요</div><p class="sub ctr mt8">관리자가 확인 후 조치하고 있어요.<br>다른 기기를 이용해 주세요.</p>`;
+    cta=listBtn;
+  } else {
+    body=head('<span class="bd g plain">사용 가능</span>')+`<div class="illu">${ic(m.type==='w'?'washer':'dryer',92,1.3)}</div><div class="big-t">지금 바로 이용할 수 있어요</div>`;
+    cta=`<button class="btn pr" data-act="start" data-arg="${m.id}">${ic('qr',22)}QR 스캔하고 ${verb(m)} 시작</button>`+listBtn;
+  }
+  return hdr(true)+`<section class="pad fade">${body}</section><div class="cta">${cta}</div>`};
+
+SC.report=()=>{const R=S.rep;const over=R.tab==='over';
+  const pool=over?S.machines.filter(m=>m.status==='over'&&!m.mine):S.machines;
+  if(R.target&&!pool.find(m=>m.id===R.target))R.target=null;
+  if(!R.target&&pool.length)R.target=pool[0].id;
+  const chips=pool.length?`<div class="chips">${pool.map(m=>`<button class="chip ${R.target===m.id?'on':''}" data-act="rtarget" data-arg="${m.id}">${name(m)}</button>`).join('')}</div>`:'';
+  const opts=[['basket','세탁물이 아직<br>남아 있어요'],['wrench',`${'기기'}가<br>작동하지 않아요`],['msg','기타','(직접 입력)']];
+  let body;
+  if(!over){body=`<p class="sub mt12">기기에서 발생한 문제를 신고해 주세요.</p>
+    <div class="sec" style="margin-top:16px;font-size:15px">대상 기기</div>${chips}
+    ${opts.map((o,i)=>`<button class="ropt ${R.opt===i?'on':''}" data-act="ropt" data-arg="${i}"><span class="rd" style="${R.opt===i?'border-color:var(--p);background:var(--p);box-shadow:inset 0 0 0 4px #fff':''}"></span><span class="oi">${ic(o[0],28,1.7)}</span><div><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</div></button>`).join('')}
+    <textarea class="ta" placeholder="상세 내용을 입력해 주세요." data-inp="rtext">${R.text}</textarea>`}
+  else if(pool.length){body=`<p class="sub mt12">회수 유예시간(30분)이 지난 세탁물을 신고해 주세요.<br>관리자가 확인 후 조치해요.</p>
+    <div class="sec" style="margin-top:16px;font-size:15px">대상 기기</div>${chips}
+    <button class="photo" data-act="toast" data-arg="데모에서는 사진 첨부를 지원하지 않아요">${ic('camera',22)}사진 첨부 (선택)</button>
+    <textarea class="ta" placeholder="상세 내용을 입력해 주세요. (선택)" data-inp="rtext">${R.text}</textarea>`}
+  else body=`<div class="card empty mt16"><span class="cp" style="display:inline-block">${ic('hourglass',34,1.6)}</span><br><b style="color:var(--t);font-size:15.5px">지금은 미회수 신고 가능한 기기가 없어요</b><br>세탁 완료 후 회수 유예시간(30분)이<br>지난 기기만 신고할 수 있어요.</div>`;
+  return hdr(true)+`<section class="pad fade"><h1 class="h1">신고하기</h1>
+  <div class="rtab"><button class="${!over?'on':''}" data-act="rtab" data-arg="normal">일반 신고</button><button class="${over?'on':''}" data-act="rtab" data-arg="over">미회수 신고</button></div>${body}</section>
+  <div class="cta"><button class="btn pr" data-act="submitReport" ${over&&!pool.length?'style="opacity:.45"':''}>신고 접수하기</button></div>`};
+
+SC.reportDone=()=>{const L=S.lastReport;
+  return hdr(true)+`<section class="pad fade"><div class="okc"><div>${ic('check',34,3)}</div></div>
+  <div class="big-t" style="margin-top:22px">신고가 접수되었습니다!</div><p class="sub ctr mt8">관리자가 확인 후<br>조치를 진행할 예정입니다.</p>
+  <div class="card kv"><div class="tr"><span>신고 유형</span><span>${L.type}</span></div><div class="tr"><span>대상 기기</span><span>${L.target}</span></div><div class="tr"><span>접수 시간</span><span>${L.time}</span></div><div class="tr"><span>상태</span><span><span class="bd p plain">확인 중</span></span></div></div>
+  </section><div class="cta"><button class="btn ol" data-act="tab" data-arg="wash">확인</button></div>`};
+
+SC.benefit=()=>hdr(false)+`<section class="pad fade"><div class="bhero"><h1 class="h1">Laundit! 전용 혜택${swoosh(110).replace('<svg ','<svg style="position:absolute;left:0;bottom:-9px" ')}</h1><p class="sub">세탁하고 쌓은 포인트로<br>다양한 제휴 혜택을 받아보세요.</p><div class="tk">${ticketIllu()}</div></div>
+  <div class="card bpt"><button class="half" data-act="charge"><span class="cp">${ic('coins',40,1.6)}</span><div><b>내 포인트</b><div class="big">${won(S.points)}P</div></div><span class="chev">${ic('chevR',22)}</span></button>
+  <div class="half"><span class="cp">${ic('calcheck',34,1.7)}</span><div><b>이용 혜택</b><small>세탁 정상 이용 시 익일 <b class="cp" style="display:inline;font-size:inherit">50P</b> 적립</small></div></div></div>
+  <div class="row mt24" style="justify-content:space-between"><span class="h2">제휴 혜택</span><button class="row" style="font-size:14.5px;font-weight:600" data-act="toast" data-arg="제휴처 목록은 준비 중이에요">전체 보기 ${ic('chevR',18)}</button></div>
+  <div class="bgrid">${[['store','편의점','10%'],['cup','카페','10%'],['stack','문구·복사','5%'],['clap','영화·공연','20%']].map(b=>`<button class="card bc press" data-act="toast" data-arg="${b[1]} 제휴 쿠폰은 정식 출시 후 이용할 수 있어요"><span class="bi">${ic(b[0],38,1.5)}</span><div><b>${b[1]}</b><span>최대 <em>${b[2]}</em> 할인</span></div></button>`).join('')}</div>
+  <div class="bban">${giftIllu()}<div><b>세탁하고, 혜택도 챙기세요!</b><small>Laundit! 포인트로 일상 속 다양한 제휴 혜택을 누릴 수 있어요.</small></div></div></section>`;
+
+SC.alarm=()=>{const f=S.alarmF;const L=S.notifs.filter(n=>f==='all'||n.cat===f);
+  return hdr(false)+`<section class="pad fade"><h1 class="h1" style="font-size:28px">알림</h1><p class="sub">세탁 진행 상황과 혜택 안내를 확인하세요.</p>
+  <div class="ftabs">${[['all','전체'],['wash','세탁 알림'],['point','포인트'],['info','안내']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="afilter" data-arg="${k}">${l}</button>`).join('')}</div>
+  ${L.length?L.map((n,i)=>`<button class="card nf press" data-act="nopen" data-arg="${S.notifs.indexOf(n)}">${n.unread?'<i class="ud"></i>':''}<span class="ib">${ic(n.icon,26,1.8)}</span><div class="tx"><div class="t1"><b>${n.title}</b><time>${n.time}</time></div><p>${n.body}</p></div><span class="chev">${ic('chevR',20)}</span></button>`).join(''):'<div class="card empty mt12">해당하는 알림이 없어요.</div>'}
+  </section>`};
+
+SC.my=()=>hdr(false)+`<section class="pad fade"><h1 class="h1">마이페이지</h1>
+  <div class="prof"><div class="illu2">${washIllu()}</div><div class="row gap12"><span class="av">${ic('user',30,2)}</span><div><button class="nm" data-act="toast" data-arg="프로필 편집은 준비 중이에요">○○○님 <span class="chev">${ic('chevR',18)}</span></button><div class="pt"><i class="pb lg">P</i>${won(S.points)}P</div></div></div>
+  <div class="bt"><span class="cp">${ic('coins',18)}</span>이번 달 적립 <b>${won(S.monthPts)}P</b><span style="color:#C9BFEA">|</span><span class="cp">${ic('basket',18)}</span>정상 회수 <b>${S.okCnt}회</b><button class="chg" data-act="charge">포인트 충전 ${ic('chevR',16,2.4)}</button></div></div>
+  <div class="ms">학생 정보</div><div class="inf3"><div><span class="cp">${ic('cap',20)}</span>○○대학교</div><div><span class="cp">${ic('pinf',18)}</span>기숙사 2층</div><div><span class="cp">${ic('phone',18)}</span>휴대폰 인증 완료</div></div>
+  <div class="ms">이용 내역 <span class="chev">${ic('chevR',20)}</span></div>
+  <div class="ms3"><div class="st"><span class="si">${ic('washer',24,1.7)}</span><div><small>세탁 이용</small><b>${S.washCnt}건</b></div></div><div class="st"><span class="si">${ic('dryer',24,1.7)}</span><div><small>건조 이용</small><b>${S.dryCnt}건</b></div></div><div class="st"><span class="si">${ic('card',24,1.7)}</span><div><small>최근 결제</small><b>${won(S.lastPay)}원</b></div></div></div>
+  <div class="ms">회수 관리</div>
+  <div class="ms3"><div class="st"><span class="si">${ic('basket',24,1.7)}</span><div><small>정상 회수 기록</small><b>${S.okCnt}회</b></div></div><div class="st"><span class="si">${ic('alert',24,1.7)}</span><div><small>미회수 신고 내역</small><b>0건</b></div></div><div class="st"><span class="si">${ic('shield',24,1.7)}</span><div><small>이용 제한 내역</small><b>없음</b></div></div></div>
+  <div class="ms">결제 및 충전</div>
+  <div class="card menu"><button class="mi" data-act="charge"><i class="pb">P</i>포인트 충전<span class="chev">${ic('chevR',20)}</span></button><button class="mi" data-act="toast" data-arg="결제 수단 관리는 준비 중이에요"><span class="mic">${ic('card',22)}</span>결제 수단 관리<span class="chev">${ic('chevR',20)}</span></button><button class="mi" data-act="toast" data-arg="사용 내역은 준비 중이에요"><span class="mic">${ic('receipt',22)}</span>사용 내역 보기<span class="chev">${ic('chevR',20)}</span></button></div>
+  <div class="ms">설정</div>
+  <div class="card menu"><button class="mi" data-act="toast" data-arg="알림 설정은 준비 중이에요"><span class="mic">${ic('bell',22)}</span>알림 설정<span class="chev">${ic('chevR',20)}</span></button><button class="mi" data-act="room"><span class="mic">${ic('pin',22)}</span>세탁실 선택<span class="chev">${ic('chevR',20)}</span></button><button class="mi" data-act="toast" data-arg="고객센터: 평일 09:00~18:00 (데모)"><span class="mic">${ic('headset',22)}</span>고객센터<span class="chev">${ic('chevR',20)}</span></button></div>
+  </section>`;
+
+/* ───────── render & live ───────── */
+const app=document.getElementById('app'),tbEl=document.getElementById('tabbar'),phone=document.getElementById('phone');
+let scanTimer=null;
+function render(top){
+  const c=cur();clearTimeout(scanTimer);
+  app.innerHTML=SC[c.name](c);
+  const isTab=TABS.includes(c.name);
+  tbEl.innerHTML=isTab?tabbar():'';tbEl.className=isTab?'':'hide';phone.className=isTab?'':'notab';
+  if(top)window.scrollTo(0,0);
+  live();
+  if(c.name==='scan')scanTimer=setTimeout(()=>scanDone(c.id),2200);
+}
+function fastest(){const r=S.machines.filter(m=>m.status==='run').sort((a,b)=>sim(a)-sim(b));return r[0]}
+function stageIdx(m){if(m.status!=='run')return 3;const f=1-sim(m)/total(m);return f<.6?0:f<.8?1:2}
+function live(){
+  app.querySelectorAll('[data-live]').forEach(el=>{const k=el.dataset.live,m=el.dataset.id&&byId(el.dataset.id);
+    if(k==='fastn'||k==='fastt'){const f=fastest();if(k==='fastn')el.textContent=f?name(f):'작동 중인 기기 없음';else el.innerHTML=f?`약 <b>${mins(sim(f))}분</b>`:'';return}
+    if(!m)return;
+    if(k==='min')el.textContent=mins(sim(m))+'분';
+    else if(k==='ms')el.textContent=ms2(sim(m));
+    else if(k==='ring'){const C=+el.dataset.c;const fr=m.status==='run'?1-sim(m)/total(m):sim(m)/total(m);el.setAttribute('stroke-dashoffset',C*(1-Math.max(.015,Math.min(1,fr))))}
+    else if(k==='stlabel')el.textContent=stagesOf(m)[stageIdx(m)][1];
+    else if(k==='step'){const i=+el.dataset.i,s=stageIdx(m);el.className='stp'+(i===s?' on':i<s?' done':'')}
+    else if(k==='myds'){el.innerHTML=m.status==='run'?`${verb(m)} 중 · 남은 <b class="cp">${mins(sim(m))}분</b>`:m.status==='pick'?`<span class="co" style="font-weight:700">${verb(m)} 완료 · 회수까지 ${ms2(sim(m))}</span>`:'<span class="cr" style="font-weight:700">회수 유예시간 초과 · 지금 회수해 주세요</span>'}
+    else if(k==='mybar'){el.style.width=(m.status==='run'?(1-sim(m)/total(m))*100:100)+'%';el.style.background=m.status==='run'?'':m.status==='pick'?'linear-gradient(90deg,#FFC069,#F08A12)':'#EB3B3B'}
+  });
+}
+function tick(){
+  let changed=false;
+  for(const m of S.machines){
+    if(m.status==='run'){
+      if(m.mine&&!m.n10&&sim(m)<=10*60e3&&m.dur>10){m.n10=1;notify('wash','clock',`${verb(m)} 종료 10분 전`,`${name(m)} · 약 10분 후 ${verb(m)}이 완료됩니다.`,m.id,S.notifyOn)}
+      if(now()>=m.endAt){m.status='pick';m.pickEnd=m.endAt+(m.mine?30e3:30*60e3);changed=true;
+        if(m.mine){notify('wash',m.type==='w'?'washer':'dryer',`${verb(m)}이 완료되었어요!`,`${name(m)} · ${verb(m)}이 완료되었습니다.`,m.id,true);notify('wash','hourglass','세탁물 회수 안내','세탁 완료 후 30분 이내에 세탁물을 회수해 주세요.',m.id,false)}
+        else if(S.watch[m.id]){notify('info','info',`${name(m)} 작동 종료`,`${name(m)} 작동이 끝났어요. 곧 이용할 수 있어요.`,m.id,true)}}
+    } else if(m.status==='pick'&&now()>=m.pickEnd){m.status='over';changed=true;
+      if(m.mine)notify('wash','alert','회수 유예시간이 지났어요',`${name(m)} · 지금 바로 세탁물을 회수해 주세요.`,m.id,true)}
+  }
+  if(changed&&!['scan','pay','setup','report','reportDone'].includes(cur().name))render(false);else live();
+}
+setInterval(tick,250);
+
+/* ───────── toast / layers ───────── */
+const toastEl=document.getElementById('toast');let tT=null;
+function toast(msg,sub='',icon='bell'){toastEl.innerHTML=`<div class="tst"><span class="ti2">${ic(icon,19,2)}</span><div>${msg}${sub?`<small>${sub}</small>`:''}</div></div>`;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),3200)}
+function notify(cat,icon,title,body,mid,show){S.notifs.unshift({cat,icon,title,body,mid,time:clock(),unread:true});if(show)toast(title,body.replace(/<[^>]+>/g,''),icon);
+  if(TABS.includes(cur().name)){const y=window.scrollY;render(false);window.scrollTo(0,y)}else{const b=document.querySelector('.hdr [data-arg="alarm"]');if(b&&!b.querySelector('.dot'))b.insertAdjacentHTML('beforeend','<i class="dot"></i>')}}
+const layer=document.getElementById('layer');
+function openSheet(html){layer.innerHTML=`<div class="ov" data-act="closeLayer"><div class="sheet" data-stop="1"><div class="grab"></div>${html}</div></div>`;requestAnimationFrame(()=>layer.firstChild.classList.add('on'))}
+function closeLayer(){const o=layer.firstChild;if(!o)return;o.classList.remove('on');const d=layer.querySelector('.drawer');if(d)d.classList.remove('on');setTimeout(()=>{if(layer.firstChild===o)layer.innerHTML=''},280)}
+function chargeSheet(after){S._afterCharge=after||null;const am=[5000,10000,20000];
+  openSheet(`<div class="h2">포인트 충전</div><p class="sub" style="margin-top:4px">보유 포인트 <b class="cp">${won(S.points)}P</b> · 1P = 1원</p>
+  ${am.map(a=>`<button class="sopt ${S.chargeAmt===a?'on':''}" data-act="camt" data-arg="${a}">${ic('coins',22,1.8)}${won(a)}P<small>${won(a)}원</small></button>`).join('')}
+  <div class="row gap8 mt12" style="font-size:13px;color:var(--s)">${ic('card',18)}결제 수단 · 간편결제 (카드)</div>
+  <button class="btn pr mt16" data-act="doCharge" id="chgBtn">${won(S.chargeAmt)}P 충전하기</button>`)}
+function roomSheet(){openSheet(`<div class="h2">세탁실 선택</div><p class="sub" style="margin-top:4px">이용할 세탁실을 선택하세요.</p>
+  ${S.rooms.map((r,i)=>`<button class="sopt ${S.room===i?'on':''}" data-act="pickRoom" data-arg="${i}">${ic('pinf',22)}<span style="flex:1;text-align:left">${r}</span>${S.room===i?ic('check',20,2.6):''}</button>`).join('')}`)}
+function drawer(){layer.innerHTML=`<div class="ov" data-act="closeLayer" style="align-items:stretch"></div><aside class="drawer" data-stop="1"><div class="row" style="justify-content:space-between">${logo()}<button class="ibtn" data-act="closeLayer">${ic('x',24)}</button></div>
+  <div class="card" style="margin-top:18px;padding:14px;display:flex;align-items:center;gap:10px"><span class="av" style="width:44px;height:44px">${ic('user',24,2)}</span><div><b style="font-size:16px">○○○님</b><div class="cp" style="font-weight:800">${won(S.points)}P</div></div></div>
+  <div style="margin-top:10px">${[['home','home','홈'],['wash','washer','세탁하기'],['benefit','gift','혜택'],['alarm','bell','알림'],['my','user','마이페이지']].map(([k,i,l])=>`<button class="mi" data-act="tab" data-arg="${k}"><span class="mic">${ic(i,22)}</span>${l}</button>`).join('')}
+  <button class="mi" data-act="toast" data-arg="고객센터: 평일 09:00~18:00 (데모)"><span class="mic">${ic('headset',22)}</span>고객센터</button></div>
+  <div style="flex:1"></div><button class="mi" data-act="reset" style="color:var(--s)"><span>${ic('refresh',22)}</span>데모 처음부터 다시 하기</button>
+  <p style="font-size:12px;color:var(--s2);margin-top:8px;line-height:1.5">디자인싱킹 팀 프로젝트 발표용 데모입니다.<br>실제 결제·신고는 이루어지지 않아요.</p></aside>`;
+  requestAnimationFrame(()=>{layer.firstChild.classList.add('on');layer.querySelector('.drawer').classList.add('on')})}
+
+/* ───────── actions ───────── */
+function scanDone(id){if(cur().name!=='scan')return;clearTimeout(scanTimer);const ok=document.getElementById('scanok');if(ok)ok.classList.add('on');
+  setTimeout(()=>{if(cur().name!=='scan')return;S.pay.method='point';stack[stack.length-1]={name:'pay',id};render(true)},800)}
+function startFlow(id){const m=byId(id);if(m.status!=='avail'){toast('지금은 이용할 수 없는 기기예요','',m.type==='w'?'washer':'dryer');return}S.setup={course:0,opt:true};go('scan',{id})}
+const A={
+  back,tab:(a)=>{closeLayer();tab(a)},
+  drawer, closeLayer, reset:()=>location.reload(),
+  toast:(a)=>toast(a,'','info'),
+  room:roomSheet,
+  pickRoom:(a)=>{closeLayer();if(+a!==0){toast('데모에서는 2층 세탁실만 체험할 수 있어요','','pin')}},
+  charge:()=>chargeSheet(),
+  camt:(a)=>{S.chargeAmt=+a;layer.querySelectorAll('.sopt').forEach(b=>b.classList.toggle('on',b.dataset.arg===a));document.getElementById('chgBtn').textContent=won(+a)+'P 충전하기'},
+  doCharge:()=>{const b=document.getElementById('chgBtn');if(b.dataset.busy)return;b.dataset.busy=1;b.innerHTML='<span class="spin"></span>결제 중…';
+    setTimeout(()=>{S.points+=S.chargeAmt;closeLayer();toast(`${won(S.chargeAmt)}P 충전 완료!`,`보유 포인트 ${won(S.points)}P`,'coins');const af=S._afterCharge;S._afterCharge=null;
+      notify('point','coins','포인트가 충전되었어요',`<em>${won(S.chargeAmt)}P</em>가 충전되었습니다.`,null,false);
+      if(af)af();else{const y=window.scrollY;render(false);window.scrollTo(0,y)}},900)},
+  qrhome:()=>{const m=S.machines.find(m=>m.status==='avail'&&m.type==='w')||S.machines.find(m=>m.status==='avail');if(!m){toast('지금 이용 가능한 기기가 없어요','','washer');return}startFlow(m.id)},
+  wtab:(a)=>{S.washTab=a;render(false)},
+  dev:(id)=>{const m=byId(id);if(m.status==='avail')startFlow(id);else go('device',{id})},
+  start:(id)=>startFlow(id),
+  scanskip:()=>{const c=cur();if(c.name==='scan')scanDone(c.id)},
+  pm:(a)=>{S.pay.method=a;render(false)},
+  paynext:(id)=>{const m=byId(id);if(S.pay.method==='point'&&S.points<PRICE[m.type]){chargeSheet(()=>render(false));return}go('setup',{id})},
+  course:(a)=>{S.setup.course=+a;render(false)},
+  opt:()=>{S.setup.opt=!S.setup.opt;render(false)},
+  startwash:(id)=>{const m=byId(id);if(m.status!=='avail'){toast('이미 사용 중인 기기예요');tab('wash');return}
+    const c=COURSES[m.type][S.setup.course],tot=PRICE[m.type]+(S.setup.opt?OPT[m.type].p:0);
+    if(S.pay.method==='point'){if(S.points<tot){chargeSheet(()=>A.startwash(id));return}S.points-=tot}
+    S.lastPay=tot;if(m.type==='w')S.washCnt++;else S.dryCnt++;
+    Object.assign(m,{status:'run',mine:true,dur:c.m,endAt:now()+c.m*1000,n10:0});
+    if(S.pay.method==='point')notify('point','coins','포인트 결제 완료',`<em>${won(tot)}P</em> 결제 · ${won(Math.round(tot*.05))}P 추가 적립 예정`,null,false);
+    notify('wash',m.type==='w'?'washer':'dryer',`${verb(m)}을 시작했어요`,`${name(m)} · ${c.n} (약 ${c.m}분)`,m.id,false);
+    setStack([{name:'wash'},{name:'device',id}]);
+    toast(`${verb(m)}을 시작했어요!`,'데모에서는 1초가 1분처럼 흘러가요 ⚡','bolt')},
+  notifyToggle:()=>{S.notifyOn=!S.notifyOn;document.querySelector('.sw').classList.toggle('on',S.notifyOn);toast(S.notifyOn?'완료 알림을 켰어요':'완료 알림을 껐어요','','bell')},
+  watch:(id)=>{S.watch[id]=!S.watch[id];render(false);toast(S.watch[id]?`${name(byId(id))} 작동이 끝나면 알려드릴게요`:'알림 신청을 취소했어요','','bell')},
+  collect:(id)=>{const m=byId(id);const late=m.status==='over';Object.assign(m,{status:'avail',mine:false});
+    if(!late){S.okCnt++;notify('point','coins','정상 회수 완료!','내일 정상 이용 포인트 <em>50P</em>가 적립될 예정이에요.',null,false);toast('회수 완료! 감사합니다 🙌','내일 정상 이용 포인트 50P가 적립돼요','basket')}
+    else{toast('회수 완료','유예시간이 지나 이번 포인트는 적립되지 않아요','basket')}
+    setStack([{name:'wash'}])},
+  report:(a)=>{S.rep={tab:a,target:null,opt:null,text:''};go('report')},
+  reportOn:(a)=>{const [t,id]=a.split(':');S.rep={tab:t,target:id,opt:t==='normal'&&byId(id).status!=='maint'?null:null,text:''};go('report')},
+  rtab:(a)=>{S.rep.tab=a;S.rep.target=null;render(false)},
+  rtarget:(a)=>{S.rep.target=a;render(false)},
+  ropt:(a)=>{S.rep.opt=+a;render(false)},
+  submitReport:()=>{const R=S.rep;const over=R.tab==='over';
+    if(over&&!S.machines.some(m=>m.status==='over'&&!m.mine)){toast('미회수 신고는 유예시간 30분 경과 후 가능해요','','hourglass');return}
+    if(!R.target){toast('대상 기기를 선택해 주세요','','alert');return}
+    if(!over&&R.opt===null){toast('신고 유형을 선택해 주세요','','alert');return}
+    if(!over&&R.opt===2&&!R.text.trim()){toast('기타 신고는 상세 내용을 입력해 주세요','','msg');return}
+    S.lastReport={type:over?'미회수 신고':'일반 신고',target:name(byId(R.target)),time:stamp()};
+    notify('info','flag','신고가 접수되었어요',`${S.lastReport.target} · ${S.lastReport.type} · 관리자 확인 중`,null,false);
+    stack[stack.length-1]={name:'reportDone'};render(true)},
+  afilter:(a)=>{S.alarmF=a;render(false)},
+  nopen:(i)=>{const n=S.notifs[+i];n.unread=false;if(n.mid&&byId(n.mid)&&(byId(n.mid).mine||byId(n.mid).status!=='avail'))go('device',{id:n.mid});else render(false)},
+};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(!t)return;
+  if(t.dataset.act==='closeLayer'&&e.target.closest('[data-stop]')&&!e.target.closest('.ibtn'))return;
+  const f=A[t.dataset.act];if(f){e.preventDefault();f(t.dataset.arg,t)}
+});
+document.addEventListener('input',e=>{if(e.target.dataset.inp==='rtext')S.rep.text=e.target.value});
+// leaving alarm tab marks all as read
+const _tab=tab;
+tab=function(n){if(cur().name==='alarm'&&n!=='alarm')S.notifs.forEach(x=>x.unread=false);_tab(n)};
+
+render(true);
+setTimeout(()=>toast('Laundit! 체험용 데모예요 👋','세탁하기 → 세탁기 01을 눌러 직접 세탁해 보세요','sparkle'),700);
+</script>
+</body>
+</html>
